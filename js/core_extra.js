@@ -426,7 +426,8 @@ console.log("Use Chatbox")
   }
 
   html +=
-  '<script type="text/javascript" language="javascript" src="js/_SA.js"></scr'+'ipt>\n'
+  '<script type="text/javascript" language="javascript" src="js/iconify_icons.js"></scr'+'ipt>\n'
++ '<script type="text/javascript" language="javascript" src="js/_SA.js"></scr'+'ipt>\n'
 + '<script type="text/javascript" language="javascript" src="js/_SA2.js"></scr'+'ipt>\n'
 
 + '<script language="javascript" for="WMP_player" event="OpenStateChange(NewState)">\n'
@@ -451,7 +452,7 @@ function SA_load_body() {
 + '<script type="text/javascript" language="javascript" src="js/SA_gimage_emulation.js"></scr'+'ipt>\n'
 + '<div id="Lgimage_BG" style="position:absolute; top:0px; left:0px"></div>\n'
 
-+ '<div id="Ldebug" style="position:absolute; top:0px; left:0px; color:black; font-size:xx-small; visibility:hidden; background-color:white; padding:3px; border-color:black; border-width:1px; border-style:solid; z-index:9999"></div>\n'
++ '<div id="Ldebug" style="position:absolute; top:0px; left:0px; color:black; font-size:xx-small; visibility:hidden; background-color:white; padding:5px 8px; border-color:black; border-width:1px; border-style:solid; border-radius:12px; z-index:9999"></div>\n'
 
 + '<div id="Lnumpad" style="position:absolute; top:64px; left:0px; z-index:599; visibility:hidden; transform-origin:100% 0%;">\n'
 + '  <div id="Lnumpad_container">\n'
@@ -517,73 +518,56 @@ function SA_load_body() {
   var menu_html = ""
   if (use_SA_system_emulation) {
     menu_html +=
-  '<div id="Lbrowse_for_file" style="position:absolute; left:10px; top:10px; height:24px; width:380px; background-color:white; z-index:999; padding:5px; border:2px solid black; visibility:hidden">\n'
+  '<div id="Lbrowse_for_file" style="position:absolute; left:10px; top:10px; height:24px; width:380px; background-color:white; z-index:999; padding:5px; border:2px solid black; border-radius:16px; visibility:hidden">\n'
 + '<span style="font-family:Arial; font-size:12px">Choose an input file.</span>\n'
 + '<input style="font-family:Arial; font-size:12px; width:150px" id="LBFF_browse" type="file" />\n'
-+ '<input style="font-family:Arial; font-size:12px" type="button" value="OK" onclick="if (!LBFF_browse.value) return; Lbrowse_for_file.style.visibility=\'hidden\'; SA_DragDropEMU(LBFF_browse.value)">\n'
++ '<input style="font-family:Arial; font-size:12px" type="button" value="OK" onclick="if (!LBFF_browse.value && (!LBFF_browse.files || !LBFF_browse.files.length)) return; Lbrowse_for_file.style.visibility=\'hidden\'; SA_DragDropEMU((LBFF_browse.files && LBFF_browse.files[0]) || LBFF_browse.value)">\n'
 + '<input style="font-family:Arial; font-size:12px" type="button" value="Cancel" onclick="Lbrowse_for_file.style.visibility=\'hidden\'">\n'
 + '</div>\n'
 
-+ '<div id="Lmenu_host" style="position:absolute; top:0px; left:0px;">\n'
++ '<div id="Lmenu_host" style="position:absolute; top:0px; left:0px; z-index:10000; pointer-events:none;">\n'
 
-+ '<div id="C_media_control" onmousedown="event.stopPropagation();" style="position:absolute; width:150px; height:45px; border:1px solid black; font-family:Symbola; font-size:20px; color:black; background-color:rgba(255,255,255,0.5); z-index:498; visibility:hidden">\n'
-+ '<div class="MC_button" style="left:0px"  ><span class="MC_button_s" id="MC_play"     onclick="SL_MC_Play()"     onmouseover="SL_MC_MouseEnter({Name:this.id})">&#x23EF;</span></div>\n'
-+ '<div class="MC_button" style="left:30px" ><span class="MC_button_s" id="MC_stop"     onclick="SL_MC_Stop()"     onmouseover="SL_MC_MouseEnter({Name:this.id})">&#x25A0;</span></div>\n'
-+ '<div class="MC_button" style="left:60px" ><span class="MC_button_s" id="MC_backward" onclick="SL_MC_Backward()" onmouseover="SL_MC_MouseEnter({Name:this.id})">&#x23EA;</span></div>\n'
-+ '<div class="MC_button" style="left:90px" ><span class="MC_button_s" id="MC_forward"  onclick="SL_MC_Forward()"  onmouseover="SL_MC_MouseEnter({Name:this.id})">&#x23E9;</span></div>\n'
-+ '<div class="MC_button" style="left:120px"><span class="MC_button_s" id="MC_sound"    onclick="SL_MC_Sound()"    onmouseover="SL_MC_MouseEnter({Name:this.id})">&#x1F50A;</span></div>\n'
++ '<div id="C_media_control" onmousedown="event.stopPropagation();" style="position:absolute; width:150px; height:48px; border:1px solid black; border-radius:16px; font-size:16px; color:black; background-color:rgba(255,255,255,0.5); z-index:498; pointer-events:auto; visibility:hidden">\n'
++ '<div class="MC_button" style="left:0px"  ><span class="MC_button_s" id="MC_play"     onclick="SL_MC_Play()"     onmouseover="SL_MC_MouseEnter({Name:this.id})">' + SA_Iconify.svg("lucide:play", {size:16}) + '</span></div>\n'
++ '<div class="MC_button" style="left:30px" ><span class="MC_button_s" id="MC_stop"     onclick="SL_MC_Stop()"     onmouseover="SL_MC_MouseEnter({Name:this.id})">' + SA_Iconify.svg("lucide:square", {size:15}) + '</span></div>\n'
++ '<div class="MC_button" style="left:60px" ><span class="MC_button_s" id="MC_backward" onclick="SL_MC_Backward()" onmouseover="SL_MC_MouseEnter({Name:this.id})">' + SA_Iconify.svg("lucide:rewind", {size:16}) + '</span></div>\n'
++ '<div class="MC_button" style="left:90px" ><span class="MC_button_s" id="MC_forward"  onclick="SL_MC_Forward()"  onmouseover="SL_MC_MouseEnter({Name:this.id})">' + SA_Iconify.svg("lucide:fast-forward", {size:16}) + '</span></div>\n'
++ '<div class="MC_button" style="left:120px"><span class="MC_button_s" id="MC_sound"    onclick="SL_MC_Sound()"    onmouseover="SL_MC_MouseEnter({Name:this.id})">' + SA_Iconify.svg("lucide:volume-2", {size:16}) + '</span></div>\n'
 + '<div style="position:absolute; top:30px; left:0px;"><input id="MC_seek" class="MC_button_s" style="width:140px; height:20px;" type="range" min="0" max="100" step="1" value="0" onmouseover="SL_MC_MouseEnter({Name:this.id})" onmousedown="this._update_disabled=true" onmouseup="this._update_disabled=false" onchange="try { if (this._media_obj) { var t=parseInt(this.value)/100*this._media_obj.duration; var mod=(t-this._media_obj.currentTime)/30; if (mod) SL_MC_Seek(mod, true, true); } } catch (err) {}" /></div>\n'
 + '</div>\n'
 
-+ '<div id="Lquick_menu" style="position:absolute; visibility:hidden; background-color:rgba(68,79,91, 0.66); left:2px; width:' + (18*((is_mobile)?2:1)*5+2) + 'px; height:20px; z-index:499; border:1px solid gray; border-radius:5px; transform-origin:0% 50%;">\n'
-+ ' <div style="position:absolute; top:1px; left:1px">\n'
-+ '  <div id="Lquick_menu_close_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'0px;width:36px;':'0px') + '" onclick="System._browser.confirmClose(true)" title="Close">\n'
-//+ '   <img src="images/icon_closing.png" class="QuickMenu_image" />\n'
-+ '<span' + ((browser_native_mode)?' style="font-weight:bolder;color:white;line-height:18px;">⟳':'>❌') + '</span>'
++ '<div id="Lquick_menu" onmousedown="event.stopPropagation();" style="position:absolute; visibility:hidden; background-color:rgba(68,79,91, 0.66); left:2px; width:' + (((is_mobile)?36:22)*5+4) + 'px; height:' + ((is_mobile)?38:24) + 'px; z-index:499; border:1px solid gray; border-radius:14px; pointer-events:auto; transform-origin:0% 50%;">\n'
++ ' <div style="position:absolute; top:1px; left:2px">\n'
++ '  <div id="Lquick_menu_close_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'0px;width:36px;height:36px;':'0px') + '" onclick="System._browser.confirmClose(true)" title="Close">\n'
++ '<span>' + SA_Iconify.svg((browser_native_mode) ? "lucide:rotate-cw" : "lucide:x", {size:14}) + '</span>'
 + '  </div>\n'
-+ '  <div id="Lquick_menu_settings_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'36px;width:36px;':'18px') + '" onclick="System._browser.onSettings()" title="Settings">\n'
-//+ '   <img src="images/icon_setting.png" class="QuickMenu_image" />\n'
-+ '<span>⚙️</span>'
++ '  <div id="Lquick_menu_settings_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'36px;width:36px;height:36px;':'22px') + '" onclick="System._browser.onSettings()" title="Settings">\n'
++ '<span>' + SA_Iconify.svg("lucide:settings", {size:14}) + '</span>'
 + '  </div>\n'
-+ '  <div id="Lquick_menu_folder_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'72px;width:36px;':'36px') + '" onclick="SA_OnFolder()" title="Folder input">\n'
-//+ '   <img src="images/icon_folder.png" class="QuickMenu_image" />\n'
-+ '<span>📁</span>'
++ '  <div id="Lquick_menu_folder_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'72px;width:36px;height:36px;':'44px') + '" onclick="SA_OnFolder()" title="Folder input">\n'
++ '<span>' + SA_Iconify.svg("lucide:folder-open", {size:14}) + '</span>'
 + '  </div>\n'
-+ '  <div class="QuickMenu_button" style="left:' + ((is_mobile)?'108px;width:36px;':'54px') + '" onclick="SA_OnDocument()" title="File input">\n'
-//+ '   <img src="images/icon_document.png" class="QuickMenu_image" />\n'
-+ '<span>📰</span>'
++ '  <div class="QuickMenu_button" style="left:' + ((is_mobile)?'108px;width:36px;height:36px;':'66px') + '" onclick="SA_OnDocument()" title="File input">\n'
++ '<span>' + SA_Iconify.svg("lucide:file-up", {size:14}) + '</span>'
 + '  </div>\n'
-+ '  <div id="Lquick_menu_gallery_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'144px;width:36px;':'72px') + '" onclick="SA_OnGallery()" title="Folder (images) input">\n'
-//+ '   <img src="images/icon_gallery.png" class="QuickMenu_image" />\n'
-+ '<span>🖼️</span>'
++ '  <div id="Lquick_menu_gallery_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'144px;width:36px;height:36px;':'88px') + '" onclick="SA_OnGallery()" title="Folder (images) input">\n'
++ '<span>' + SA_Iconify.svg("lucide:images", {size:14}) + '</span>'
 + '  </div>\n'
-+ '  <div id="Lquick_menu_ar_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'144px;width:36px;':'72px') + '" onclick="MMD_SA.WebXR.enter_AR()" title="AR mode">\n'
-+ '<span>📱️</span>'
++ '  <div id="Lquick_menu_ar_button" class="QuickMenu_button" style="left:' + ((is_mobile)?'144px;width:36px;height:36px;':'88px') + '" onclick="if (self.MMD_SA && MMD_SA.WebXR) MMD_SA.WebXR.enter_AR()" title="AR mode">\n'
++ '<span>' + SA_Iconify.svg("lucide:smartphone", {size:14}) + '</span>'
 + '  </div>\n'
 + ' </div>\n'
 + '</div>\n'
 
-+ '<style>\n'
-+ '#LbuttonMinimize:hover { background-color:rgba(255,255,255,0.5); }\n'
-+ '</style>\n'
-
-+ '<div id="LbuttonTL" style="position:absolute; top:0px; left:0px; cursor:pointer; z-index:599; visibility:hidden;">\n'
-+ ' <div id="LbuttonFullscreen" style="position:absolute; top:0px; left:12px; width:10px; height:8px; border-color:rgba(0,0,0,0.75); border-style:solid; border-width:1px; border-top-width:3px; background-color:rgba(255,255,255,0.5)" class="Tooltip_TR" title="Maximize"></div>\n'
-+ ' <div id="LbuttonRestore" style="position:absolute; top:0px; left:12px; width:10px; height:8px; visibility:hidden;" class="Tooltip_TR" title="Restore">\n'
-+ '  <div style="position:absolute; top:0px; left:3px; width:5px; height:5px; border-color:rgba(0,0,0,0.75); border-style:solid; border-width:1px; border-top-width:2px; background-color:rgba(255,255,255,0.5)"></div>\n'
-+ '  <div style="position:absolute; top:3px; left:0px; width:5px; height:5px; border-color:rgba(0,0,0,0.75); border-style:solid; border-width:1px; border-top-width:2px; background-color:rgba(255,255,255,0.5)"></div>\n'
-+ ' </div>\n'
-+ ' <div id="LbuttonMinimize" style="position:absolute; width:12px; height:12px; top:0px; left:0px" class="Tooltip_TR" title="Minimize">\n'
-+ '  <div style="position:absolute; top:0px; left:1px; width:10px; height:8px; border-bottom-color:rgba(0,0,0,0.75); border-bottom-style:solid; border-bottom-width:1px;"></div>\n'
-+ ' </div>\n'
++ '<div id="LbuttonTL" onmousedown="event.stopPropagation();" style="position:absolute; top:0px; left:0px; width:50px; height:24px; cursor:pointer; z-index:599; pointer-events:auto; visibility:hidden;">\n'
++ ' <div id="LbuttonMinimize" class="WindowCtrl_button Tooltip_TR" style="position:absolute; top:0px; left:0px;" title="Minimize">' + SA_Iconify.svg("lucide:minus", {size:13}) + '</div>\n'
++ ' <div id="LbuttonFullscreen" class="WindowCtrl_button Tooltip_TR" style="position:absolute; top:0px; left:26px;" title="Maximize">' + SA_Iconify.svg("lucide:maximize-2", {size:13}) + '</div>\n'
++ ' <div id="LbuttonRestore" class="WindowCtrl_button Tooltip_TR" style="position:absolute; top:0px; left:26px; visibility:hidden;" title="Restore">' + SA_Iconify.svg("lucide:minimize-2", {size:13}) + '</div>\n'
 + '</div>\n'
 
-+ '<div id="LbuttonLR" style="position:absolute; top:0px; left:0px; cursor:pointer; z-index:599; visibility:hidden;">\n'
-+ ' <div id="LbuttonResize" style="position:absolute; top:0px; left:0px; width:12px; height:12px; font-family:Symbola; font-size:12px; color:rgba(0,0,0,0.75);" class="Tooltip_LR" title="Drag to resize. Double-click to switch to rotation mode.">\n'
-+ '  <div style="position:absolute; top:0px; left:0px;">&#x25E4;</div>\n'
-+ '  <div style="position:absolute; top:2px; left:2px;">&#x25E2;</div>\n'
-+ ' </div>\n'
-+ ' <div id="LbuttonRotate" style="position:absolute; top:0px; left:0px; width:12px; height:12px; font-family:Symbola; font-size:12px; color:rgba(0,0,0,0.75); visibility:hidden;" class="Tooltip_LR" title="Drag to rotate. Double-click to switch to resize mode.">&#x25D5;</div>\n'
++ '<div id="LbuttonLR" onmousedown="event.stopPropagation();" style="position:absolute; top:0px; left:0px; width:22px; height:22px; cursor:pointer; z-index:599; pointer-events:auto; visibility:hidden;">\n'
++ ' <div id="LbuttonResize" class="WindowCtrl_button Tooltip_LR" style="position:absolute; top:0px; left:0px;" title="Drag to resize. Double-click to switch to rotation mode.">' + SA_Iconify.svg("lucide:scaling", {size:13}) + '</div>\n'
++ ' <div id="LbuttonRotate" class="WindowCtrl_button Tooltip_LR" style="position:absolute; top:0px; left:0px; visibility:hidden;" title="Drag to rotate. Double-click to switch to resize mode.">' + SA_Iconify.svg("lucide:rotate-cw", {size:13}) + '</div>\n'
 + '</div>\n'
 
 + '</div>\n'
@@ -644,7 +628,7 @@ System._browser.virtual_numpad(e, 'keyup')
 
     if (use_inline_dialog) {
       menu_html +=
-  '<iframe id="Idialog" src="z_blank2.html" frameborder="0" style="position:absolute; z-index:999; visibility:hidden;"></iframe>\n'
+  '<iframe id="Idialog" src="z_blank2.html" frameborder="0" style="position:absolute; z-index:999; border-radius:16px; visibility:hidden;"></iframe>\n'
     }
   }
 

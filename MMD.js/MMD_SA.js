@@ -5,6 +5,10 @@ var use_full_spectrum = true
 
 var MMD_SA_options
 
+if (self.DragDrop_RE_default_array) {
+  DragDrop_RE = eval('/\\.(' + DragDrop_RE_default_array.concat(["vmd", "bvh", "mp3", "wav", "aac", "zip", "json", "vrm", "vrma", "fbx", "gltf", "glb", "exr", "hdr"]).join("|") + ')$/i');
+}
+
 var MMD_SA = {
   initialized: false
  ,init: function () {
@@ -378,7 +382,12 @@ DEBUG_show('(Startup motion added)', 2);
 //DEBUG_show(toFileProtocol(src))
 //    if (!MMD_SA.jThree_ready) return;
 
-    const zip_file = SA_topmost_window.DragDrop._path_to_obj[src.replace(/^(.+)[\/\\]/, "")]
+    let zip_file = SA_topmost_window.DragDrop._path_to_obj && SA_topmost_window.DragDrop._path_to_obj[src.replace(/^(.+)[\/\\]/, "")];
+    if (!zip_file && webkit_electron_mode) {
+      try {
+        zip_file = SA_require('fs').readFileSync(src);
+      } catch (err) {}
+    }
 
 const zip = await new self.JSZip().loadAsync(zip_file, {
   decodeFileName: (function () {
@@ -2790,6 +2799,300 @@ if (this.flipH_side)
 return !!flipH_bubble
     };
 
+    SB.prototype._use_dom_dialog = function () {
+return !(MMD_SA.WebXR && MMD_SA.WebXR.session);
+    };
+
+    SB.prototype._ensure_dom = function () {
+if (this._dom) return this._dom;
+const d = document.createElement('div');
+d.id = 'LSA_speech_dialog_' + (this.index || '0');
+d.className = 'sa-speech-dialog';
+d.style.display = 'none';
+d.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+d.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
+d.addEventListener('dblclick', (e) => { e.stopPropagation(); });
+d.addEventListener('mouseleave', () => {
+  if (this._drag_key_ == null) {
+    if (this._branch_key_ != null) {
+      this._branch_key_ = null;
+      this._update_dom_highlight();
+    }
+    const tt = document.getElementById('SB_tooltip');
+    if (tt) tt.style.visibility = 'hidden';
+  }
+});
+const host = document.getElementById('SL_Host') || document.body;
+host.appendChild(d);
+this._dom = d;
+return d;
+    };
+
+    SB.prototype._update_dom_highlight = function () {
+if (!this._dom) return;
+const rows = this._dom.querySelectorAll('.sa-sb-branch');
+rows.forEach(row => {
+  const k = row.getAttribute('data-branch-key');
+  row.classList.toggle('is-active', this._branch_key_ != null && k == this._branch_key_);
+  row.classList.toggle('is-dragging', this._drag_key_ != null && k == this._drag_key_);
+});
+    };
+
+    SB.prototype._position_dom = function () {
+const d = this._ensure_dom();
+if (!this.visible || d.style.display === 'none') return;
+const vw = (self.B_content_width || window.innerWidth || 960);
+const vh = (self.B_content_height || window.innerHeight || 540);
+const dw = d.offsetWidth || 300;
+const dh = d.offsetHeight || 120;
+let cx, cy;
+if (this.pos_fixed && this._pos_fixed) {
+  cx = (this._pos_fixed[0] * 0.5 + 0.5) * vw;
+  cy = (-this._pos_fixed[1] * 0.5 + 0.5) * vh;
+}
+else if (this._mesh && MMD_SA._trackball_camera && MMD_SA._trackball_camera.object) {
+  const p = MMD_SA.TEMP_v3.copy(this._mesh.position).project(MMD_SA._trackball_camera.object);
+  cx = (p.x * 0.5 + 0.5) * vw;
+  cy = (-p.y * 0.5 + 0.5) * vh;
+}
+else {
+  cx = vw * 0.5;
+  cy = vh * 0.4;
+}
+const padTop = 38;
+const padBottom = 82;
+const x = Math.max(14, Math.min(vw - dw - 14, cx - dw / 2));
+const y = Math.max(padTop, Math.min(Math.max(padTop, vh - dh - padBottom), cy - dh / 2));
+d.style.left = Math.round(x) + 'px';
+d.style.top = Math.round(y) + 'px';
+    };
+
+    SB.prototype._render_dom = function (msg_text) {
+const d = this._ensure_dom();
+const sb = this;
+const font = (System._browser.translation && System._browser.translation.font) || '';
+if (font) {
+  d.style.fontFamily = font + ', "Segoe UI", sans-serif';
+}
+d.innerHTML = '';
+
+const lines = msg_text.split('\n');
+let branch_index = -1;
+const branch_cfg = MMD_SA_options.SpeechBubble_branch;
+
+function find_branch(sb_inst, key) {
+  if (key == null) return null;
+  const list = MMD_SA_options.Dungeon && MMD_SA_options.Dungeon.dialogue_branch_mode;
+  return list && list.find(b => ((b.sb_index || 0) == (sb_inst.index || 0)) && (b.key == key));
+}
+
+function make_stepper_btn(icon_name, key_ev) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'sa-sb-stepper-btn';
+  btn.innerHTML = (self.SA_Iconify) ? SA_Iconify.svg(icon_name, { size: 14 }) : (key_ev.key || '');
+  let hold_timer = null;
+  let repeat_timer = null;
+  const stop = () => {
+    if (hold_timer) { clearTimeout(hold_timer); hold_timer = null; }
+    if (repeat_timer) { clearInterval(repeat_timer); repeat_timer = null; }
+  };
+  btn.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    document.dispatchEvent(new KeyboardEvent('keydown', key_ev));
+    stop();
+    hold_timer = setTimeout(() => {
+      repeat_timer = setInterval(() => {
+        document.dispatchEvent(new KeyboardEvent('keydown', key_ev));
+      }, 66);
+    }, 420);
+  });
+  btn.addEventListener('mouseup', (e) => { e.stopPropagation(); stop(); });
+  btn.addEventListener('mouseleave', stop);
+  btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); });
+  return btn;
+}
+
+lines.forEach(raw_line => {
+  const row = document.createElement('div');
+  row.className = 'sa-sb-line';
+  if (!raw_line.trim()) {
+    row.classList.add('sa-sb-empty');
+    d.appendChild(row);
+    return;
+  }
+
+  let is_branch_start = false;
+  if (branch_cfg && branch_cfg.RE.test(raw_line)) {
+    branch_index = RegExp.$1;
+    is_branch_start = true;
+  }
+
+  let steppers = null;
+  let display_line = raw_line;
+  if (raw_line.indexOf('➕➖') !== -1) {
+    steppers = [
+      { icon: 'lucide:plus', ev: { key: '+' } },
+      { icon: 'lucide:minus', ev: { key: '-' } }
+    ];
+    display_line = raw_line.replace('➕➖', '').trimEnd();
+  }
+  else if (raw_line.indexOf('⬅️➡️') !== -1) {
+    steppers = [
+      { icon: 'lucide:chevron-left', ev: { code: 'ArrowLeft' } },
+      { icon: 'lucide:chevron-right', ev: { code: 'ArrowRight' } }
+    ];
+    display_line = raw_line.replace('⬅️➡️', '').trimEnd();
+  }
+  else if (raw_line.indexOf('⬆️⬇️') !== -1) {
+    steppers = [
+      { icon: 'lucide:chevron-up', ev: { code: 'ArrowUp' } },
+      { icon: 'lucide:chevron-down', ev: { code: 'ArrowDown' } }
+    ];
+    display_line = raw_line.replace('⬆️⬇️', '').trimEnd();
+  }
+
+  const text_span = document.createElement('span');
+  text_span.textContent = display_line;
+  row.appendChild(text_span);
+
+  if (steppers) {
+    const wrap = document.createElement('span');
+    wrap.className = 'sa-sb-stepper';
+    steppers.forEach(s => wrap.appendChild(make_stepper_btn(s.icon, s.ev)));
+    row.appendChild(wrap);
+  }
+
+  if (branch_index != -1) {
+    const b_key = branch_index;
+    row.classList.add('sa-sb-branch');
+    row.setAttribute('data-branch-key', b_key);
+    if (b_key == sb._branch_key_) row.classList.add('is-active');
+    if (b_key == sb._drag_key_) row.classList.add('is-dragging');
+
+    row.addEventListener('mouseenter', (e) => {
+      sb._branch_key_ = b_key;
+      sb._update_dom_highlight();
+      const branch = find_branch(sb, b_key);
+      if (branch && branch.onmouseover) {
+        branch.onmouseover({ clientX: e.clientX * window.devicePixelRatio, clientY: e.clientY * window.devicePixelRatio });
+      }
+      else {
+        const tt = document.getElementById('SB_tooltip');
+        if (tt) tt.style.visibility = 'hidden';
+      }
+    });
+
+    row.addEventListener('mousemove', (e) => {
+      if (sb._branch_key_ != b_key) {
+        sb._branch_key_ = b_key;
+        sb._update_dom_highlight();
+      }
+    });
+
+    let drag_timer = null;
+    let did_drag = false;
+
+    row.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      did_drag = false;
+      const branch = find_branch(sb, b_key);
+      if (!branch || !branch.on_drag) return;
+
+      drag_timer = setTimeout(() => {
+        did_drag = true;
+        sb._drag_key_ = b_key;
+        sb._update_dom_highlight();
+        document.body.style.cursor = 'grabbing';
+
+        const on_move = (me) => {
+          const el = document.elementFromPoint(me.clientX, me.clientY);
+          const target_row = el && el.closest && el.closest('.sa-sb-branch');
+          bb_list.forEach(item => { item._branch_key_ = null; item._update_dom_highlight(); });
+          if (target_row) {
+            const dlg = target_row.closest('.sa-speech-dialog');
+            const target_sb = bb_list.find(item => item._dom === dlg);
+            if (target_sb) {
+              target_sb._branch_key_ = target_row.getAttribute('data-branch-key');
+              target_sb._update_dom_highlight();
+            }
+          }
+        };
+
+        const on_up = (ue) => {
+          document.removeEventListener('mousemove', on_move);
+          document.removeEventListener('mouseup', on_up);
+          document.body.style.cursor = '';
+
+          const el = document.elementFromPoint(ue.clientX, ue.clientY);
+          const target_row = el && el.closest && el.closest('.sa-sb-branch');
+          if (target_row) {
+            const dlg = target_row.closest('.sa-speech-dialog');
+            const target_sb = bb_list.find(item => item._dom === dlg);
+            const t_key = target_row.getAttribute('data-branch-key');
+            if (target_sb) {
+              target_sb._branch_key_ = t_key;
+              const target_branch = find_branch(target_sb, t_key);
+              if (target_branch && target_branch.on_drop) {
+                target_branch.on_drop.func(sb, target_sb);
+              }
+            }
+          }
+          else if (branch.on_drag && branch.on_drag.outside_menu) {
+            const rect = d.getBoundingClientRect();
+            let dir = null;
+            if (ue.clientX < rect.left) dir = 'left';
+            else if (ue.clientX > rect.right) dir = 'right';
+            else if (ue.clientY < rect.top) dir = 'top';
+            else if (ue.clientY > rect.bottom) dir = 'bottom';
+            branch.on_drag.outside_menu.func(sb, dir);
+          }
+
+          sb._drag_key_ = null;
+          sb._update_dom_highlight();
+        };
+
+        document.addEventListener('mousemove', on_move);
+        document.addEventListener('mouseup', on_up);
+      }, 250);
+    });
+
+    row.addEventListener('mouseup', () => {
+      if (drag_timer) { clearTimeout(drag_timer); drag_timer = null; }
+    });
+
+    row.addEventListener('click', (e) => {
+      if (drag_timer) { clearTimeout(drag_timer); drag_timer = null; }
+      e.stopPropagation();
+      e.preventDefault();
+      if (did_drag) { did_drag = false; return; }
+
+      const tt = document.getElementById('SB_tooltip');
+      if (tt) tt.style.visibility = 'hidden';
+
+      const ev = {};
+      const num = parseInt(b_key, 10);
+      if (!isNaN(num) && String(num) === String(b_key)) {
+        ev.keyCode = 96 + num;
+      }
+      else {
+        ev.code = 'Key' + b_key;
+      }
+      SA_OnKeyDown(ev);
+    });
+  }
+
+  d.appendChild(row);
+});
+
+if (this.visible) {
+  d.style.display = 'block';
+  this._position_dom();
+}
+    };
+
     SB.prototype.update_bubble = function (flipH_bubble, para) {
 if (!para)
   para = this.para;
@@ -2799,6 +3102,13 @@ bubble_index = this.bubble_index
 var b = this.bubbles[bubble_index]
 
 msg = this.msg.replace(/\{\{(.+?)\}\}/g, function (match, p1) { return eval(p1) })
+
+if (this._use_dom_dialog()) {
+  this.msg_line = msg.split("\n");
+  this.msg_obj = this.msg_line.map(() => ({}));
+  this._render_dom(msg);
+  return;
+}
 
 var canvas = this._canvas;
 var context = this._context;
@@ -2852,6 +3162,8 @@ if (font_scale != 1) {
   column_max = parseInt(column_max/font_scale)
 }
 
+const is_dark_theme = !!(System._browser.theme && System._browser.theme.is_dark);
+
 context.globalAlpha = MMD_SA_options.SpeechBubble_opacity || ((System._browser.overlay_mode > 1) && 1) || ((Math.max(MMD_SA.THREEX.SL.width, MMD_SA.THREEX.SL.height) < 1280) ? 0.9 : 0.8);
 context.font = "bold " + font_size + 'px ' + font
 context.textBaseline = 'top'
@@ -2865,6 +3177,9 @@ flipH = !!flipH_bubble ^ flipV;
 if (flipV || flipH) {
   context.translate((flipH)?canvas.width:0, (flipV)?canvas.height:0);
   context.scale((flipH)?-1:1, (flipV)?-1:1);
+}
+if (is_dark_theme) {
+  context.filter = 'invert(0.88)';
 }
 context.drawImage(b.image, 0,0)
 
@@ -3006,7 +3321,7 @@ var bb = (flipH_bubble) ? b.bounding_box_flipH : b.bounding_box
 var x = bb[0] + parseInt((bb[2] - w)/2) + ((para.text_offset && para.text_offset.x) || 0)
 var y = bb[1] + parseInt((bb[3] - h)/2) + ((para.text_offset && para.text_offset.y) || 0)
 
-context.fillStyle = "black"
+context.fillStyle = is_dark_theme ? "#eef2f6" : "black"
 
 context.save()
 
@@ -3021,10 +3336,10 @@ for (var i = 0, i_length = msg_line.length; i < i_length; i++) {
   if (MMD_SA_options.SpeechBubble_branch) {
     if (MMD_SA_options.SpeechBubble_branch.RE.test(msg_line[i]))
       branch_index = RegExp.$1
-    let fillStyle = (branch_index != -1) ? ((branch_index == this._drag_key_) ? 'Green' : (MMD_SA_options.SpeechBubble_branch.fillStyle || 'Navy')) : 'black';
+    let fillStyle = (branch_index != -1) ? ((branch_index == this._drag_key_) ? (is_dark_theme ? '#4ade80' : 'Green') : (is_dark_theme ? '#7cc4fa' : (MMD_SA_options.SpeechBubble_branch.fillStyle || 'Navy'))) : (is_dark_theme ? '#eef2f6' : 'black');
     if ((MMD_SA_options.SpeechBubble_branch.confirm_keydown || (MMD_SA_options.SpeechBubble_branch.use_cursor !== false)) && (this._branch_key_ != null)) {
       if ((branch_index != -1) && (branch_index == this._branch_key_)) {
-        fillStyle = 'red'
+        fillStyle = is_dark_theme ? '#ff7b7b' : 'red'
       }
     }
     context.fillStyle = fillStyle
@@ -3246,7 +3561,8 @@ window.addEventListener('SA_MMD_before_render', update_placement, {once:true});
 
     SB.prototype._update_placement = function (enforced) {
 var mesh = this._mesh
-if (!mesh.visible)
+const use_dom = this._use_dom_dialog();
+if (use_dom ? !this.visible : !mesh.visible)
   return
 
 let scale;
@@ -3268,6 +3584,17 @@ else {
 
 this.update_position(scale)
 
+if (use_dom) {
+  if (mesh.visible) {
+    MMD_SA.THREEX.mesh_obj.get( "SpeechBubbleMESH" + this.index ).hide();
+  }
+  if (enforced) {
+    this.update_bubble(this.flipH_bubble);
+  }
+  this._position_dom();
+  return;
+}
+
 mesh._rotation = MMD_SA.face_camera(this.position, null, true)
 if (!this.use_sprite)
   mesh.rotation.copy(mesh._rotation)
@@ -3287,7 +3614,16 @@ if (!this.visible) {
   this.visible = true
   window.dispatchEvent(new CustomEvent("SA_SpeechBubble_show" + this.index));
 }
-MMD_SA.THREEX.mesh_obj.get( "SpeechBubbleMESH" + this.index ).show();
+if (this._use_dom_dialog()) {
+  const d = this._ensure_dom();
+  d.style.display = 'block';
+  this._position_dom();
+  MMD_SA.THREEX.mesh_obj.get( "SpeechBubbleMESH" + this.index ).hide();
+}
+else {
+  if (this._dom) this._dom.style.display = 'none';
+  MMD_SA.THREEX.mesh_obj.get( "SpeechBubbleMESH" + this.index ).show();
+}
     };
 
     Object.defineProperty(SB.prototype, 'hidden_time', {
@@ -3322,6 +3658,10 @@ if (this.visible) {
   window.dispatchEvent(new CustomEvent("SA_SpeechBubble_hide" + this.index));
 }
 
+if (this._dom) {
+  this._dom.style.display = 'none';
+}
+
 MMD_SA.THREEX.mesh_obj.get( "SpeechBubbleMESH" + this.index ).hide();
     };
 
@@ -3343,7 +3683,7 @@ if ((e.detail.motion_old == e.detail.motion_new) && !MMD_SA._force_motion_shuffl
 
 System._browser.on_animation_update.add(()=>{
   bb_list.forEach(b=>{
-    if (b._mesh.visible) {
+    if (b.visible) {
       b.message(b.bubble_index, b.msg, b._duration, b.para);
     }
   });
@@ -3354,6 +3694,14 @@ System._browser.on_animation_update.add(()=>{
     new SB();
 
     new SB(1, {invertH_side:true});
+
+    window.addEventListener('SA_resize', () => {
+      bb_list.forEach(sb => {
+        if (sb.visible && sb._use_dom_dialog()) {
+          sb._position_dom();
+        }
+      });
+    });
 
     if (self.MMD_SA_options?.Dungeon_options && (MMD_SA_options.SpeechBubble_branch?.use_cursor !== false)) {
 window.addEventListener('MMDStarted', ()=>{
@@ -3369,6 +3717,9 @@ window.addEventListener('MMDStarted', ()=>{
 
     let is_pointer = false;
     bb_list.forEach(sb=>{
+      if (sb._use_dom_dialog()) {
+        return;
+      }
       if (!sb.visible || (mouse_x == null)) {
         clear_highlight(sb);
         return;
@@ -19224,13 +19575,15 @@ Array.prototype.shuffle = function () {
 			"_translation_": {
 				"_default_": "Press START to begin loading.\n\n- Drop a MMD model zip<VRM>to use your own 3D model.\n- Drop a VMD/FBX motion to convert 3D to simple video file.",
 				"ja": "START を押してロードを開始します。\n\n- 3Dモデルを使用するには、MMDモデルのzip<VRM>をドロップします。\n- VMD/FBXモーションをドロップして3Dをビデオファイルに変換します。",
-				"zh": "按 START 開始載入程序。\n\n- 拖曳ZIP壓縮的MMD模型<VRM>作為你的3D人物。\n- 拖曳VMD/FBX動作檔案以自動轉換成簡單的影像檔案。"
+				"zh": "按 START 開始載入程序。\n\n- 拖曳ZIP壓縮的MMD模型<VRM>作為你的3D人物。\n- 拖曳VMD/FBX動作檔案以自動轉換成簡單的影像檔案。",
+				"zh-CN": "点击 START 开始加载。\n\n- 拖入 ZIP 压缩的 MMD 模型<VRM>以使用你自己的 3D 模型。\n- 拖入 VMD/FBX 动作文件以将 3D 动作转换为视频文件。"
 			},
 			"custom_model": {
 				"_translation_": {
 					"_default_": "Press START to begin with your custom 3D model.\n\n(Click here to reset to the default model.)",
 					"ja": "START を押してカスタム 3D モデルを開始します。\n\n(ここをクリックしてデフォルトのモデルにリセットします。)",
-					"zh": "按 START 以你的自訂人物模型開始載入程序。\n\n(按此重置並使用預設模型。)"
+					"zh": "按 START 以你的自訂人物模型開始載入程序。\n\n(按此重置並使用預設模型。)",
+					"zh-CN": "点击 START 使用你的自定义 3D 模型开始加载。\n\n(点击此处重置为默认模型。)"
 				}
 			}
 		}

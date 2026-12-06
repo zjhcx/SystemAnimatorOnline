@@ -1,5 +1,38 @@
 // dialog (v1.2.0)
 
+(function () {
+  function sync_theme() {
+    var mode = "";
+    try {
+      var p = parent && parent !== window && parent.System && parent.System._browser && parent.System._browser.theme;
+      if (p) {
+        mode = p.effective;
+      } else {
+        var saved = localStorage.getItem("SA_ui_theme");
+        if (saved === "dark" || saved === "light") mode = saved;
+        else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
+        else mode = "light";
+      }
+    } catch (err) {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
+    }
+    if (mode && document.documentElement) {
+      document.documentElement.setAttribute("data-theme", mode);
+      document.documentElement.style.colorScheme = mode;
+    }
+  }
+  sync_theme();
+  try {
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) mq.addEventListener("change", sync_theme);
+    }
+    if (parent && parent !== window) {
+      parent.addEventListener("SA_theme_change", sync_theme);
+    }
+  } catch (err) {}
+})();
+
 var parent_body_w_extra = 0
 var parent_body_h_extra = 0
 

@@ -168,8 +168,9 @@ app.on('ready', function() {
       catch (err) {}
     }
 
-    if (animation_path_default || ((hta_index >= 0) && /^(\/|[\w\-]+\:|demo\d+$)/.test(p[hta_index]))) {
-      let SA_HTA_folder = p[hta_index] || animation_path_default;
+    const hta_arg = ((hta_index >= 0) && /^(\/|[\w\-]+\:|demo\d+$)/.test(p[hta_index])) ? p[hta_index] : null;
+    if (animation_path_default || hta_arg) {
+      let SA_HTA_folder = hta_arg || animation_path_default;
       if (/^system-animator\:\/+/.test(SA_HTA_folder)) {
         SA_HTA_folder = decodeURIComponent(SA_HTA_folder.replace(/^system-animator\:\/+/, "")).replace(/[\/\\]$/, "")
       }

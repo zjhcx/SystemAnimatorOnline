@@ -30,8 +30,22 @@ div {
 	font-weight:bold;
 	color:black;
 	border:8px dashed black;
-	border-radius: 24px;
+	border-radius: 32px;
 	opacity:0.5;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) #Ldrop_area {
+		background-color:#1e2128;
+		color:#eef2f6;
+		border-color:#9ca3af;
+	}
+}
+
+:root[data-theme="dark"] #Ldrop_area {
+	background-color:#1e2128;
+	color:#eef2f6;
+	border-color:#9ca3af;
 }
 
 </style>

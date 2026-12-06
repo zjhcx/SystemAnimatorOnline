@@ -13,7 +13,20 @@ if (opener)
 
 var webkit_mode = /WebKit/i.test(navigator.userAgent)
 
+try {
+  if (parent && parent.webkit_electron_mode && parent.webkit_version_milestone && parent.webkit_version_milestone["32.0.0"] && !Object.getOwnPropertyDescriptor(File.prototype, "path")) {
+    Object.defineProperty(File.prototype, "path", (function () {
+      var webUtils = parent.SA_topmost_window.require('electron').webUtils;
+      return {
+        get: function () { return webUtils.getPathForFile(this); }
+      };
+    })());
+  }
+} catch (err) {}
+
 function _ok() {
+  if (!LBFF_browse.value && (!LBFF_browse.files || !LBFF_browse.files.length))
+    return;
   self.returnValue = LBFF_browse.value;
   if (opener) opener.returnValue = LBFF_browse.value;
   _finish()
@@ -48,7 +61,7 @@ function _finish() {
       if (/folder/.test(title))
         parent.SA_DragDropEMU((new parent.Shell_OBJ._Folder({path:v})).Self.Path)
       else {
-        parent.SA_DragDropEMU(LBFF_browse.files[0])
+        parent.SA_DragDropEMU((LBFF_browse.files && LBFF_browse.files[0]) || v)
       }
     }
   }
@@ -56,6 +69,48 @@ function _finish() {
 
 </script>
 
+<style>
+:root {
+  color-scheme: light;
+  --sa-bg: #ffffff;
+  --sa-text: #111827;
+  --sa-border: #cbd5e1;
+  --sa-button-bg: #eef2f7;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sa-bg: #181b22;
+  --sa-text: #eef2f6;
+  --sa-border: #3a4152;
+  --sa-button-bg: #2b3140;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --sa-bg: #181b22;
+    --sa-text: #eef2f6;
+    --sa-border: #3a4152;
+    --sa-button-bg: #2b3140;
+  }
+}
+body {
+  background-color: var(--sa-bg);
+  color: var(--sa-text);
+}
+#Lbrowse_for_file {
+  background-color: var(--sa-bg) !important;
+  color: var(--sa-text);
+  border-radius: 14px;
+}
+#Lbrowse_for_file input[type="button"] {
+  border-radius: 10px;
+  border: 1px solid var(--sa-border);
+  background-color: var(--sa-button-bg);
+  color: var(--sa-text);
+  padding: 2px 8px;
+  cursor: pointer;
+}
+</style>
 </head>
 <body style="font-family: Segoe UI; overflow:hidden">
 <div id="Lsettings_main" style="position:absolute; top:0px; left:0px;">

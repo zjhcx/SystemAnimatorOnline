@@ -1,11 +1,54 @@
+:root
+{
+    color-scheme: light;
+    --sa-bg: #ffffff;
+    --sa-surface: #f5f7fa;
+    --sa-text: #111827;
+    --sa-link: #1d4ed8;
+    --sa-border: #cbd5e1;
+    --sa-input-bg: #ffffff;
+    --sa-button-bg: #eef2f7;
+    --sa-button-hover: #dde5f0;
+}
+
+:root[data-theme="dark"]
+{
+    color-scheme: dark;
+    --sa-bg: #181b22;
+    --sa-surface: #222630;
+    --sa-text: #eef2f6;
+    --sa-link: #7cc4fa;
+    --sa-border: #3a4152;
+    --sa-input-bg: #242936;
+    --sa-button-bg: #2b3140;
+    --sa-button-hover: #363e52;
+}
+
+@media (prefers-color-scheme: dark)
+{
+    :root:not([data-theme="light"])
+    {
+        color-scheme: dark;
+        --sa-bg: #181b22;
+        --sa-surface: #222630;
+        --sa-text: #eef2f6;
+        --sa-link: #7cc4fa;
+        --sa-border: #3a4152;
+        --sa-input-bg: #242936;
+        --sa-button-bg: #2b3140;
+        --sa-button-hover: #363e52;
+    }
+}
+
 body
 {
     width:300px;
     height:400px;
     margin:0px;
     overflow:hidden;
-    font-family: Segoe UI;
-    background-color: white;
+    font-family: Segoe UI, sans-serif;
+    background-color: var(--sa-bg);
+    color: var(--sa-text);
 }
 
 ul
@@ -14,8 +57,50 @@ ul
 	padding-left:15px;
 }
 
-a  { text-decoration:none; }
+a  { text-decoration:none; color: var(--sa-link); }
 a:hover { text-decoration:underline; }
+
+input, select, textarea, button
+{
+    border-radius: 10px;
+    border: 1px solid var(--sa-border);
+    background-color: var(--sa-input-bg);
+    color: var(--sa-text);
+    padding: 2px 6px;
+}
+
+input[type="button"], input[type="submit"], button
+{
+    background-color: var(--sa-button-bg);
+    cursor: pointer;
+    padding: 3px 10px;
+}
+
+input[type="button"]:hover, input[type="submit"]:hover, button:hover
+{
+    background-color: var(--sa-button-hover);
+}
+
+input[type="checkbox"], input[type="radio"]
+{
+    border-radius: 4px;
+    padding: 0;
+}
+
+fieldset
+{
+    border-radius: 12px;
+    border: 1px solid var(--sa-border);
+}
+
+#Ldebug
+{
+    border-radius: 12px !important;
+    background-color: var(--sa-surface) !important;
+    color: var(--sa-text) !important;
+    border: 1px solid var(--sa-border) !important;
+    padding: 5px 8px !important;
+}
 
 .titleHeader 
 {

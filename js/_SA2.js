@@ -325,7 +325,7 @@ self["SL_MC_" + value]()
       break
 
     case "MMD":
-MMD_SA.tray_menu_func(para)
+if (self.MMD_SA) MMD_SA.tray_menu_func(para)
 if (WallpaperEngine_mode)
   System.Gadget.Settings._writeSettings()
       break

@@ -716,7 +716,7 @@ else {
 }
 d.setAttribute("data-info_short", this.item.info_short||("Item"+index));
 
-d.className = className;
+d.className = className + ' sa-inv-slot';
   }
 
  ,update_UI: function () {
@@ -729,7 +729,14 @@ var icon = document.getElementById("Ldungeon_inventory_item" + index + "_icon")
 icon.src = this.item.icon.src
 icon.style.opacity = 1
 
-document.getElementById("Ldungeon_inventory_item" + index + "_border").src = item_border[this.item.rarity].src
+var border_el = document.getElementById("Ldungeon_inventory_item" + index + "_border")
+if (self.SA_Iconify && SA_Iconify.hasItemIcon(this.item_id)) {
+  border_el.style.visibility = "hidden";
+}
+else {
+  border_el.style.visibility = "inherit";
+  border_el.src = item_border[this.item.rarity].src
+}
 
 var d_stock = document.getElementById("Ldungeon_inventory_item" + index + "_stock")
 d_stock.textContent = this.stock
@@ -3463,7 +3470,8 @@ System._browser.translation.dictionary = {
 				"_translation_": {
 					"_default_": "Backpack",
 					"ja": "バックパック",
-					"zh": "背包"
+					"zh": "背包",
+					"zh-CN": "背包"
 				}
 			},
 			"tome": {
@@ -3473,26 +3481,30 @@ System._browser.translation.dictionary = {
 							"_translation_": {
 								"_default_": "User interface",
 								"ja": "ユーザーインターフェース",
-								"zh": "使用者介面"
+								"zh": "使用者介面",
+								"zh-CN": "用户界面"
 							},
 							"UI_off": {
 								"_translation_": {
 									"_default_": "User interface is now OFF. Press Esc to toggle the bottom menu display.",
 									"ja": "ユーザーインターフェースはオフになりました。 Esc キーを押すと、下部のメニュー表示が切り替わります。",
-									"zh": "使用者介面現已關閉。 按 Esc 鍵切換下方介面的顯示。"
+									"zh": "使用者介面現已關閉。 按 Esc 鍵切換下方介面的顯示。",
+									"zh-CN": "用户界面现已关闭。按 Esc 键切换底部菜单显示。"
 								},
 								"mobile": {
 									"_translation_": {
 										"_default_": "User interface is now OFF. Touch and hold for 1 second, and press / key to toggle the bottom menu display.",
 										"ja": "ユーザーインターフェースはオフになりました。 1 秒間タッチしたままにして、/ キーを押すと、下部のメニュー表示が切り替わります。",
-										"zh": "使用者介面現已關閉。 點擊螢幕並按住 1 秒鐘，然後按 / 鍵切換下方介面的顯示。"
+										"zh": "使用者介面現已關閉。 點擊螢幕並按住 1 秒鐘，然後按 / 鍵切換下方介面的顯示。",
+										"zh-CN": "用户界面现已关闭。长按屏幕 1 秒钟，然后按 / 键切换底部菜单显示。"
 									}
 								},
 								"green_screen": {
 									"_translation_": {
 										"_default_": "green screen",
 										"ja": "グリーンスクリーン",
-										"zh": "綠幕"
+										"zh": "綠幕",
+										"zh-CN": "绿幕"
 									}
 								}
 							}
@@ -3501,13 +3513,15 @@ System._browser.translation.dictionary = {
 							"_translation_": {
 								"_default_": "Video input display",
 								"ja": "ビデオ入力表示",
-								"zh": "影像輸入顯示"
+								"zh": "影像輸入顯示",
+								"zh-CN": "视频输入显示"
 							},
 							"non_webcam": {
 								"_translation_": {
 									"_default_": "Non-webcam",
 									"ja": "非ウェブカメラ",
-									"zh": "非網路攝影機"
+									"zh": "非網路攝影機",
+									"zh-CN": "非摄像头"
 								}
 							}
 						},
@@ -3515,28 +3529,64 @@ System._browser.translation.dictionary = {
 							"_translation_": {
 								"_default_": "Wireframe display",
 								"ja": "ワイヤーフレーム表示",
-								"zh": "線框顯示"
+								"zh": "線框顯示",
+								"zh-CN": "线框显示"
 							}
 						},
 						"mocap_debug_display": {
 							"_translation_": {
 								"_default_": "Mocap debug display",
 								"ja": "モーキャプのデバッグ表示",
-								"zh": "動捕偵錯顯示"
+								"zh": "動捕偵錯顯示",
+								"zh-CN": "动捕调试显示"
 							}
 						},
 						"UI_sound_effects": {
 							"_translation_": {
 								"_default_": "UI sound effects",
 								"ja": "UI音響効果",
-								"zh": "介面聲效"
+								"zh": "介面聲效",
+								"zh-CN": "界面音效"
 							}
 						},
 						"UI_language": {
 							"_translation_": {
 								"_default_": "UI language",
 								"ja": "UI言語",
-								"zh": "介面語言"
+								"zh": "介面語言",
+								"zh-CN": "界面语言"
+							}
+						},
+						"UI_theme": {
+							"_translation_": {
+								"_default_": "UI theme",
+								"ja": "UIテーマ",
+								"zh": "介面主題",
+								"zh-CN": "界面主题"
+							},
+							"auto": {
+								"_translation_": {
+									"_default_": "System default",
+									"ja": "システム設定",
+									"zh": "跟隨系統",
+									"zh-CN": "跟随系统"
+								}
+							},
+							"light": {
+								"_translation_": {
+									"_default_": "Light",
+									"ja": "ライト",
+									"zh": "淺色",
+									"zh-CN": "浅色"
+								}
+							},
+							"dark": {
+								"_translation_": {
+									"_default_": "Dark",
+									"ja": "ダーク",
+									"zh": "深色",
+									"zh-CN": "深色"
+								}
 							}
 						}
 					}
@@ -3549,161 +3599,184 @@ System._browser.translation.dictionary = {
 			"_translation_": {
 				"_default_": "Done",
 				"ja": "終了",
-				"zh": "結束"
+				"zh": "結束",
+				"zh-CN": "完成"
 			}
 		},
 		"finish": {
 			"_translation_": {
 				"_default_": "Finish",
 				"ja": "終了",
-				"zh": "完成"
+				"zh": "完成",
+				"zh-CN": "完成"
 			}
 		},
 		"cancel": {
 			"_translation_": {
 				"_default_": "Cancel",
 				"ja": "キャンセル",
-				"zh": "取消"
+				"zh": "取消",
+				"zh-CN": "取消"
 			}
 		},
 		"default": {
 			"_translation_": {
 				"_default_": "Default",
 				"ja": "デフォルト",
-				"zh": "預設"
+				"zh": "預設",
+				"zh-CN": "默认"
 			}
 		},
 		"custom": {
 			"_translation_": {
 				"_default_": "Custom",
 				"ja": "カスタム",
-				"zh": "自訂"
+				"zh": "自訂",
+				"zh-CN": "自定义"
 			}
 		},
 		"none": {
 			"_translation_": {
 				"_default_": "None",
 				"ja": "なし",
-				"zh": "沒有"
+				"zh": "沒有",
+				"zh-CN": "无"
 			}
 		},
 		"full": {
 			"_translation_": {
 				"_default_": "Full",
 				"ja": "フル",
-				"zh": "完全"
+				"zh": "完全",
+				"zh-CN": "完全"
 			}
 		},
 		"Full": {
 			"_translation_": {
 				"_default_": "Full",
 				"ja": "フル",
-				"zh": "完全"
+				"zh": "完全",
+				"zh-CN": "完全"
 			}
 		},
 		"yes": {
 			"_translation_": {
 				"_default_": "Yes",
 				"ja": "はい",
-				"zh": "是"
+				"zh": "是",
+				"zh-CN": "是"
 			}
 		},
 		"no": {
 			"_translation_": {
 				"_default_": "No",
 				"ja": "いいえ",
-				"zh": "否"
+				"zh": "否",
+				"zh-CN": "否"
 			}
 		},
 		"others": {
 			"_translation_": {
 				"_default_": "Others",
 				"ja": "その他",
-				"zh": "其他"
+				"zh": "其他",
+				"zh-CN": "其他"
 			}
 		},
 		"auto": {
 			"_translation_": {
 				"_default_": "Auto",
 				"ja": "自動",
-				"zh": "自動"
+				"zh": "自動",
+				"zh-CN": "自动"
 			}
 		},
 		"Normal": {
 			"_translation_": {
 				"_default_": "Normal",
 				"ja": "普通",
-				"zh": "普通"
+				"zh": "普通",
+				"zh-CN": "普通"
 			}
 		},
 		"Medium": {
 			"_translation_": {
 				"_default_": "Medium",
 				"ja": "中",
-				"zh": "中"
+				"zh": "中",
+				"zh-CN": "中"
 			}
 		},
 		"Low": {
 			"_translation_": {
 				"_default_": "Low",
 				"ja": "低",
-				"zh": "低"
+				"zh": "低",
+				"zh-CN": "低"
 			}
 		},
 		"High": {
 			"_translation_": {
 				"_default_": "High",
 				"ja": "高",
-				"zh": "高"
+				"zh": "高",
+				"zh-CN": "高"
 			}
 		},
 		"Very high": {
 			"_translation_": {
 				"_default_": "Very high",
 				"ja": "とても高い",
-				"zh": "非常高"
+				"zh": "非常高",
+				"zh-CN": "非常高"
 			}
 		},
 		"Max": {
 			"_translation_": {
 				"_default_": "Max",
 				"ja": "最大",
-				"zh": "最大"
+				"zh": "最大",
+				"zh-CN": "最大"
 			}
 		},
 		"Min": {
 			"_translation_": {
 				"_default_": "Min",
 				"ja": "最小",
-				"zh": "最小"
+				"zh": "最小",
+				"zh-CN": "最小"
 			}
 		},
 		"Best": {
 			"_translation_": {
 				"_default_": "Best",
 				"ja": "最高",
-				"zh": "最佳"
+				"zh": "最佳",
+				"zh-CN": "最佳"
 			}
 		},
 		"Small": {
 			"_translation_": {
 				"_default_": "Small",
 				"ja": "小",
-				"zh": "小"
+				"zh": "小",
+				"zh-CN": "小"
 			}
 		},
 		"Large": {
 			"_translation_": {
 				"_default_": "Large",
 				"ja": "大",
-				"zh": "大"
+				"zh": "大",
+				"zh-CN": "大"
 			}
 		},
 		"Lightweight": {
 			"_translation_": {
 				"_default_": "Lightweight",
 				"ja": "軽量",
-				"zh": "輕量"
+				"zh": "輕量",
+				"zh-CN": "轻量"
 			}
 		}
 	}
@@ -4758,7 +4831,12 @@ window.addEventListener("jThree_ready", () => {
     if (!item.rarity)
       item.rarity = "normal"
     item.icon = new Image()
-    System._browser.load_file(item.icon_path, item.icon)
+    if (self.SA_Iconify && SA_Iconify.hasItemIcon(id)) {
+      SA_Iconify.applyItemIcon(id, item);
+    }
+    else {
+      System._browser.load_file(item.icon_path, item.icon)
+    }
   }
 });
 // dungeon general options default END
@@ -4801,12 +4879,14 @@ document.head.appendChild(ss)
 ss.sheet.insertRule([
   '.Dungeon_inventory_item_info_short:hover:after{'
 // ,'background: #333;'
- ,'background: rgba(0,0,0,.8);'
- ,'border-radius: 5px;'
- ,'color: #fff;'
- ,'padding: 5px 5px;'
+ ,'background: var(--sa-tooltip-bg, rgba(0,0,0,.82));'
+ ,'border: 1px solid var(--sa-tooltip-border, rgba(255,255,255,.14));'
+ ,'box-shadow: var(--sa-shadow, 0 6px 20px rgba(0,0,0,.28));'
+ ,'border-radius: 12px;'
+ ,'color: var(--sa-tooltip-text, #fff);'
+ ,'padding: 6px 8px;'
  ,'position: absolute;'
- ,'top:  -' + (5+5+12*1) + 'px;'
+ ,'top:  -' + (5+5+12*1+4) + 'px;'
  ,'left: -16px;'
  ,'z-index: 999;'
  ,'width: 80px;'
@@ -4819,12 +4899,14 @@ ss.sheet.insertRule([
 ss.sheet.insertRule([
   '.Dungeon_inventory_item_info:hover:after{'
 // ,'background: #333;'
- ,'background: rgba(0,0,0,.8);'
- ,'border-radius: 5px;'
- ,'color: #fff;'
- ,'padding: 5px 5px;'
+ ,'background: var(--sa-tooltip-bg, rgba(0,0,0,.82));'
+ ,'border: 1px solid var(--sa-tooltip-border, rgba(255,255,255,.14));'
+ ,'box-shadow: var(--sa-shadow, 0 8px 24px rgba(0,0,0,.32));'
+ ,'border-radius: 16px;'
+ ,'color: var(--sa-tooltip-text, #fff);'
+ ,'padding: 8px 10px;'
  ,'position: absolute;'
- ,'top:  -' + (5+5+12*7) + 'px;'
+ ,'top:  -' + (5+5+12*7+6) + 'px;'
  ,'left: -' + ((is_mobile)?64:16) + 'px;'
  ,'z-index: 999;'
  ,'width: 280px;'
@@ -4843,12 +4925,14 @@ ss.sheet.insertRule([
 ss.sheet.insertRule([
   '.Dungeon_inventory_item_info_display::after{'
 // ,'background: #333;'
- ,'background: rgba(0,0,0,.8);'
- ,'border-radius: 5px;'
- ,'color: #fff;'
- ,'padding: 5px 5px;'
+ ,'background: var(--sa-tooltip-bg, rgba(0,0,0,.82));'
+ ,'border: 1px solid var(--sa-tooltip-border, rgba(255,255,255,.14));'
+ ,'box-shadow: var(--sa-shadow, 0 8px 24px rgba(0,0,0,.32));'
+ ,'border-radius: 16px;'
+ ,'color: var(--sa-tooltip-text, #fff);'
+ ,'padding: 8px 10px;'
  ,'position: absolute;'
- ,'top: ' + ((is_mobile) ? -(5+5+12*7) : 'calc(-50vh + ' + (5+5+12*7 +50) + 'px)') + ';'
+ ,'top: ' + ((is_mobile) ? -(5+5+12*7+6) : 'calc(-50vh + ' + (5+5+12*7 +50) + 'px)') + ';'
  ,'left: -16px;'
  ,'z-index: 999;'
  ,'width: 280px;'
@@ -4868,15 +4952,19 @@ ss.sheet.insertRule([
 const SB_tooltip = document.createElement('div');
 SB_tooltip.id = 'SB_tooltip';
 const _s = SB_tooltip.style;
-_s.background = 'rgba(0,0,0,.8)';
-_s.borderRadius = '5px';
-_s.color = '#fff';
-_s.padding = '5px 5px';
+_s.background = 'var(--sa-tooltip-bg, rgba(0,0,0,.82))';
+_s.border = '1px solid var(--sa-tooltip-border, rgba(255,255,255,.14))';
+_s.boxShadow = 'var(--sa-shadow, 0 8px 24px rgba(0,0,0,.32))';
+_s.borderRadius = '16px';
+_s.color = 'var(--sa-tooltip-text, #fff)';
+_s.padding = '8px 10px';
 _s.position = 'absolute';
 _s.zIndex = 999;
 _s.width = '280px';
-_s.height = (5+5+12*7) + 'px';
-_s.fontSize = '10px';
+_s.minHeight = '48px';
+_s.maxHeight = '260px';
+_s.fontSize = '11px';
+_s.lineHeight = '1.45';
 _s.whiteSpace = 'pre-wrap';
 _s.visibility = 'hidden';
 
@@ -4902,6 +4990,8 @@ ds = d.style
 d.id = "Ldungeon_map"
 ds.position = "absolute"
 ds.backgroundColor = "rgba(0,0,0, 0.5)"
+ds.borderRadius = "16px"
+ds.overflow = "hidden"
 ds.zIndex = 2
 ds.opacity = 0.75
 ds.transformOrigin = "100% 100%"
@@ -5008,12 +5098,15 @@ for (let i = 0, i_max = inv.max_base; i < i_max; i++) {
   let d_inv = d = document.createElement("div")
   ds = d.style
   d.id = "Ldungeon_inventory_item" + idx
-  d.className = "Dungeon_inventory_item_info_short"
+  d.className = "Dungeon_inventory_item_info_short sa-inv-slot"
   ds.position = "absolute"
-  ds.posLeft = i * 64
-  ds.posTop  = (r) ? (r-1)*64 : 0
-  ds.width = ds.height = "64px"
-  ds.backgroundImage = "url(" + MMD_SA_options.Dungeon.blob_url.get("BlankSlot.png") + ")"
+  ds.posLeft = i * 64 + 3
+  ds.posTop  = (r) ? (r-1)*64 + 3 : 3
+  ds.width = ds.height = "58px"
+  ds.borderRadius = "16px"
+  if (!self.SA_Iconify) {
+    ds.backgroundImage = "url(" + MMD_SA_options.Dungeon.blob_url.get("BlankSlot.png") + ")"
+  }
 
   d.addEventListener("mouseover", function (e) {
 const _idx = inv.get_inventory_index(idx);
@@ -5022,7 +5115,7 @@ inv_item.item.onmouseover && inv_item.item.onmouseover(e, _idx);
 
 // not accessing .info directly as it may be a getter function
 if ("info" in inv_item.item) {
-  this.className = (System._browser.overlay_mode) ? 'Dungeon_inventory_item_info_short' : 'Dungeon_inventory_item_info';
+  this.className = ((System._browser.overlay_mode) ? 'Dungeon_inventory_item_info_short' : 'Dungeon_inventory_item_info') + ' sa-inv-slot';
   this.setAttribute("data-info", inv_item.item.info_short + ':\n' + inv_item.item.info);
 }
   }, true);
@@ -5127,6 +5220,8 @@ drop_item(index_source, _idx);
 
   ds.position = "absolute"
   ds.posLeft = ds.posTop = 0
+  ds.width = ds.height = "100%"
+  ds.borderRadius = "16px"
   ds.zIndex = 1
 
   var img_border = d = document.createElement("img")
@@ -5137,6 +5232,8 @@ drop_item(index_source, _idx);
 
   ds.position = "absolute"
   ds.posLeft = ds.posTop = 0
+  ds.width = ds.height = "100%"
+  ds.borderRadius = "16px"
   ds.zIndex = 2
 
   var d_stock = d = document.createElement("div")
@@ -11640,7 +11737,7 @@ DEBUG_show("3D Resolution:" + (((is_default_res) && (Math.round(MMD_SA._renderer
   get content() {
 if (System._browser.overlay_mode)
   return System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.user_interface.UI_off' + ((is_mobile) ? '.mobile' : '')) + '\n1. ' + ((System._browser.overlay_mode == 2) ? 'UI: OFF + ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.user_interface.UI_off.green_screen') : System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.user_interface') + ': OFF') + '\n2. ' + System._browser.translation.get('Misc.done');
-return '1. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.user_interface') + ': ON' + ((MMD_SA_options.user_camera.ML_models.enabled && (System._browser.overlay_mode == 0)) ? '\n2. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.camera_display') + ': ' + ((MMD_SA_options.user_camera.display.video.hidden) ? 'OFF' : ((MMD_SA_options.user_camera.display.video.hidden == null) ? System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.camera_display.non_webcam') : 'ON')) + '\n3. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.wireframe_display') + ': ' + ((MMD_SA_options.user_camera.display.wireframe.hidden) ? 'OFF' : 'ON') + '\n4. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.mocap_debug_display') + ': ' + ((MMD_SA_options.user_camera.ML_models.debug_hidden) ? 'OFF' : 'ON') + '\n5. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.UI_sound_effects') + ': ' + ((MMD_SA_options.Dungeon.inventory.UI.muted)?'OFF':'ON') + '\n6. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.UI_language') + ': ' + System._browser.translation.language_info + '\n7. ' + System._browser.translation.get('Misc.done') : '\n2. ' + System._browser.translation.get('Misc.done'));
+return '1. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.user_interface') + ': ON' + ((MMD_SA_options.user_camera.ML_models.enabled && (System._browser.overlay_mode == 0)) ? '\n2. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.camera_display') + ': ' + ((MMD_SA_options.user_camera.display.video.hidden) ? 'OFF' : ((MMD_SA_options.user_camera.display.video.hidden == null) ? System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.camera_display.non_webcam') : 'ON')) + '\n3. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.wireframe_display') + ': ' + ((MMD_SA_options.user_camera.display.wireframe.hidden) ? 'OFF' : 'ON') + '\n4. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.mocap_debug_display') + ': ' + ((MMD_SA_options.user_camera.ML_models.debug_hidden) ? 'OFF' : 'ON') + '\n5. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.UI_sound_effects') + ': ' + ((MMD_SA_options.Dungeon.inventory.UI.muted)?'OFF':'ON') + '\n6. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.UI_language') + ': ' + System._browser.translation.language_info + '\n7. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.UI_theme') + ': ' + (System._browser.theme ? System._browser.theme.mode_info : 'System default') + '\n8. ' + System._browser.translation.get('Misc.done') : '\n2. ' + System._browser.translation.get('Dungeon.UI.tome.settings.UI_and_overlays.UI_theme') + ': ' + (System._browser.theme ? System._browser.theme.mode_info : 'System default') + '\n3. ' + System._browser.translation.get('Misc.done'));
   }
  ,para: { no_word_break:true }
  ,bubble_index: 3
@@ -11653,9 +11750,11 @@ return [
   { key:4, branch_index:15 },
   { key:5, branch_index:16 },
   { key:6, branch_index:17 },
-  { key:7, is_closing_event:true }
+  { key:7, branch_index:18 },
+  { key:8, is_closing_event:true }
 ] : [
-  { key:2, is_closing_event:true }
+  { key:2, branch_index:18 },
+  { key:3, is_closing_event:true }
 ]);
   }
           }
@@ -11714,7 +11813,7 @@ MMD_SA_options.Dungeon.inventory.UI.muted = !MMD_SA_options.Dungeon.inventory.UI
      ,[
         {
   func: function () {
-const language = ['', 'en', 'ja', 'zh'];
+const language = ['', 'en', 'ja', 'zh', 'zh-CN'];
 let index = language.indexOf(System._browser.translation.language_full);
 if (index == -1) {
   index = 1;
@@ -11724,6 +11823,21 @@ else if (++index >= language.length) {
 }
 
 System._browser.translation.language = language[index];
+  }
+ ,goto_branch: 11
+        }
+      ]
+// 18
+     ,[
+        {
+  func: function () {
+if (!System._browser.theme) return;
+const themes = ['', 'light', 'dark'];
+let index = themes.indexOf(System._browser.theme.mode);
+if (++index >= themes.length) {
+  index = 0;
+}
+System._browser.theme.mode = themes[index];
   }
  ,goto_branch: 11
         }

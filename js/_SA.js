@@ -170,14 +170,13 @@ if ((B_content_width > 64) && (B_content_height > 32))
     sb._onmouseout_waiting_custom = [
 (function () {
   var hide = function () { Lquick_menu.style.visibility = LbuttonTL.style.visibility = LbuttonLR.style.visibility = "hidden" }
-  return function () {
-if (returnBoolean("IgnoreMouseEventsPartial")) {
-  if (sb._onmouseout_waiting_custom0_timerID)
-    clearTimeout(sb._onmouseout_waiting_custom0_timerID)
-  sb._onmouseout_waiting_custom0_timerID = setTimeout(hide, 3000)
+  return function (e) {
+if (e && e.relatedTarget && document.documentElement && document.documentElement.contains(e.relatedTarget)) {
+  return
 }
-else
-  hide()
+if (sb._onmouseout_waiting_custom0_timerID)
+  clearTimeout(sb._onmouseout_waiting_custom0_timerID)
+sb._onmouseout_waiting_custom0_timerID = setTimeout(hide, returnBoolean("IgnoreMouseEventsPartial") ? 3000 : 150)
 
 if (document.getElementById("SL_Host_Parent"))
   SL_Host_Parent.style.zIndex = 10
@@ -185,16 +184,16 @@ if (document.getElementById("SL_Host_Parent"))
 })()
     ]
 
-    sb._onmouseover_custom_all = function () {
+    sb._onmouseover_custom_all = function (e) {
 var func = System._browser._onmouseover_custom
 for (var i = 0; i < func.length; i++)
-  func[i]()
+  func[i](e)
     }
 
-    sb._onmouseout_waiting_custom_all = function () {
+    sb._onmouseout_waiting_custom_all = function (e) {
 var func = System._browser._onmouseout_waiting_custom
 for (var i = 0; i < func.length; i++)
-  func[i]()
+  func[i](e)
     }
 
     if (sb.onmouseover_custom)
@@ -896,10 +895,28 @@ return function (event, enforced) {
 })();
 
 async function SA_DragDropEMU(file) {
+  if (!file) return;
 //if (file) DEBUG_show(file.constructor,0,1)
 //DEBUG_show(self.URL.createObjectURL(file),0,1)
   var is_file = (typeof file != "string")
-  var item = (is_file) ? new System.Shell._FolderItem(new WebKit_object["Shell.Application"]._FolderItem({path:(webkit_electron_mode&&file.path)||file.name, file:file})) : System.Shell.itemFromPath(file)
+  var file_path = file;
+  if (is_file) {
+    file_path = file.path;
+    if (webkit_electron_mode && !file_path) {
+      try {
+        const electron_mod = SA_topmost_window.require && SA_topmost_window.require('electron');
+        if (electron_mod && electron_mod.webUtils && electron_mod.webUtils.getPathForFile) {
+          file_path = electron_mod.webUtils.getPathForFile(file);
+        }
+      } catch (err) {}
+    }
+    file_path = file_path || file.name;
+  }
+  var item = (is_file) ? new System.Shell._FolderItem(new WebKit_object["Shell.Application"]._FolderItem({path:file_path, file:file})) : System.Shell.itemFromPath(file_path)
+  if (!item) {
+    DEBUG_show("(Invalid input type)")
+    return
+  }
 //console.log(item)
   if (/*WallpaperEngine_CEF_mode && */is_file) {// && DragDrop._obj_url_RE && DragDrop._obj_url_RE.test(file.name)) {
 console.log("File input:", file)
@@ -908,7 +925,7 @@ console.log("File input:", file)
       dd._path_to_obj = {}
       dd._obj_url = {}
     }
-    dd._path_to_obj[file.name.replace(/^(.+)[\/\\]/, "")] = file
+    dd._path_to_obj[(file_path || file.name).replace(/^(.+)[\/\\]/, "")] = file
 /*
     if (/(\.zip)$/i.test(file.name)) {
       let obj_url_zip = dd._obj_url[file.name] = SA_topmost_window.URL.createObjectURL(file)
@@ -982,18 +999,23 @@ if (w3c_mode) {
   DragDrop_RE_default_array.push("pmx")
 }
 var DragDrop_RE_default = eval('/\\.(' + DragDrop_RE_default_array.join("|") + ')$/i')
-var DragDrop_RE = DragDrop_RE_default
+var DragDrop_RE = (w3c_mode) ? eval('/\\.(' + DragDrop_RE_default_array.concat(["vmd", "bvh", "mp3", "wav", "aac", "zip", "json", "vrm", "vrma", "fbx", "gltf", "glb", "exr", "hdr"]).join("|") + ')$/i') : DragDrop_RE_default
 
 function DragDrop_install(item) {
   var path = item.path
   var path_folder = (item.isFolder) ? path : path.replace(/[\/\\][^\/\\]+$/, "");
+
+  if (/\.(vmd|bvh|zip|json|vrm|vrma|fbx|gltf|glb|exr|hdr)$/i.test(path) && !self.MMD_SA) {
+    DEBUG_show('(3D/XR model & motion files require XR Animator / MMD mode.)', 5);
+    return;
+  }
 
   if (/\.(pmd|pmx)$/i.test(path) && self.MMD_SA) {
     if (/\.pmd$/i.test(path)) {
       DEBUG_show('(PMD model is no longer supported. Use PMX instead.)', 3);
       return;
     }
-    if (MMD_SA_options.Dungeon_options) {
+    if (self.MMD_SA_options && MMD_SA_options.Dungeon_options) {
       DEBUG_show('(Drop a zipped MMD model instead.)', 3);
       return;
     }
@@ -2257,18 +2279,20 @@ if (fullscreen) {
     let qmb_list = document.getElementsByClassName("QuickMenu_button")
     let qmb_count = 6
     if ((B_content_height > screen_h-10)/* || fullscreen*/) {
-      ls.posTop = 20+4
+      ls.posTop = 8
+      ls.posLeft = 8
       for (var i = 0; i < qmb_list.length; i++)
         qmb_list[i].className = "QuickMenu_button QuickMenu_button_TL"
     }
     else {
-      ls.posTop = ((browser_native_mode) ? screen_h : B_content_height) - (20+4)
+      ls.posTop = ((browser_native_mode) ? screen_h : B_content_height) - (((is_mobile)?38:24)+6)
+      ls.posLeft = 6
       for (var i = 0; i < qmb_list.length; i++)
         qmb_list[i].className = "QuickMenu_button"
     }
 
-    LbuttonTL.style.posLeft = ((browser_native_mode) ? screen_w : Math.min(B_content_width, screen_w)) - 24 - 12
-    LbuttonTL.style.posTop  = 12
+    LbuttonTL.style.posLeft = ((browser_native_mode) ? screen_w : Math.min(B_content_width, screen_w)) - 56 - 8
+    LbuttonTL.style.posTop  = 8
     if (is_mobile && (is_SA_child_animation_host || self.MMD_SA)) {
       if (document.fullscreenElement) {
         LbuttonFullscreen.style.visibility = "hidden"
@@ -2290,8 +2314,8 @@ if (fullscreen) {
       }
     }
 
-    LbuttonLR.style.posLeft = ((browser_native_mode) ? screen_w : Math.min(B_content_width, screen_w)) - 24
-    LbuttonLR.style.posTop  = ((browser_native_mode) ? screen_h : Math.min(B_content_height, screen.availHeight)) - 24
+    LbuttonLR.style.posLeft = ((browser_native_mode) ? screen_w : Math.min(B_content_width, screen_w)) - 28
+    LbuttonLR.style.posTop  = ((browser_native_mode) ? screen_h : Math.min(B_content_height, screen.availHeight)) - 28
 
     if (!self.EQP_dragdrop_target) {
       Lquick_menu_gallery_button.style.display = "none"
@@ -2305,11 +2329,11 @@ if (fullscreen) {
 //    ls.visibility = "inherit"
 
     if (WallpaperEngine_mode) {
-      ls.posLeft = Math.min(B_content_width, screen_w) - (18*5+2)
-      ls.posTop  = Math.min(B_content_height, screen.availHeight) - 24
+      ls.posLeft = Math.min(B_content_width, screen_w) - (22*5+6)
+      ls.posTop  = Math.min(B_content_height, screen.availHeight) - 30
     }
 
-    ls.pixelWidth = (18*((is_mobile)?2:1)*qmb_count+2)
+    ls.pixelWidth = (((is_mobile)?36:22)*qmb_count+4)
 
     if (is_mobile) {
       Lquick_menu.style.transform = Idialog.style.transform = "scale(" + (System._browser.css_scale*2) + ")"
@@ -3085,8 +3109,10 @@ _b._wallpaper_mouse_deltaY_ref = _y
         _b._wallpaper_outside_clicked = 1
       else if (++_b._wallpaper_outside_clicked > 30) {
 _b._wallpaper_outside_clicked = 1
-MMD_SA.reset_camera(true)
-DEBUG_show("(camera reset)", 2)
+if (self.MMD_SA) {
+  MMD_SA.reset_camera(true)
+  DEBUG_show("(camera reset)", 2)
+}
       }
     }
   }
