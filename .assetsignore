@@ -1,0 +1,26 @@
+# Git / CI / Wrangler / local files
+.git/
+.github/
+.wrangler/
+.gitignore
+.gitattributes
+.nojekyll
+.assetsignore
+wrangler.jsonc
+CNAME
+
+# Desktop / local-only / build artifacts
+release/
+node_modules/
+au3/
+_private/
+TEMP/_config_local/
+XRA_node_server.js
+package.json
+SystemAnimator_ie.hta
+index.html
+
+# Exceeds Cloudflare Workers Static Assets 25 MiB per-file limit
+# (Served via CDN redirect in _redirects)
+js/@mediapipe/holistic/pose_landmark_heavy.tflite
+js/@mediapipe/tasks/pose_landmarker_heavy.task

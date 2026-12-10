@@ -1,0 +1,6 @@
+# Redirect homepage to XR Animator
+/ /XR_Animator 302
+
+# Redirect >25 MiB MediaPipe heavy models (excluded by .assetsignore) to official CDNs
+/js/@mediapipe/tasks/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task 302
+/js/@mediapipe/holistic/pose_landmark_heavy.tflite https://cdn.jsdelivr.net/npm/@mediapipe/holistic/pose_landmark_heavy.tflite 302
